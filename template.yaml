@@ -1,0 +1,30 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Transform: AWS::Serverless-2016-10-31
+
+Description: Dispatch Maps serverless application
+
+Resources:
+  GetUnitsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: DispatchMapsGetUnitsSam
+
+      CodeUri: functions/get-units/
+      Handler: index.handler
+      Runtime: nodejs22.x
+
+      Environment:
+        Variables:
+          TABLE_NAME: DispatchMapsUnits
+
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: DispatchMapsUnits
+
+      Events:
+        GetUnitsApi:
+          Type: Api
+          Properties:
+            Path: /units
+            Method: get
