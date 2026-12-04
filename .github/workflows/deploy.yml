@@ -29,6 +29,9 @@ jobs:
       - name: Build SAM application
         run: sam build
 
+      - name: Inspect SAM build
+        run: ls -R .aws-sam/build
+
       - name: Deploy SAM application
         run: >
           sam deploy
