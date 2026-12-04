@@ -9,7 +9,6 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: DispatchMapsGetUnitsSam
-
       CodeUri: functions/get-units/
       Handler: index.handler
       Runtime: nodejs22.x
@@ -28,3 +27,72 @@ Resources:
           Properties:
             Path: /units
             Method: get
+
+  CreateUnitFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: DispatchMapsCreateUnitSam
+      CodeUri: functions/create-unit/
+      Handler: index.handler
+      Runtime: nodejs22.x
+
+      Environment:
+        Variables:
+          TABLE_NAME: DispatchMapsUnits
+
+      Policies:
+        - DynamoDBWritePolicy:
+            TableName: DispatchMapsUnits
+
+      Events:
+        CreateUnitApi:
+          Type: Api
+          Properties:
+            Path: /units
+            Method: post
+
+  UpdateUnitFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: DispatchMapsUpdateUnitSam
+      CodeUri: functions/update-unit/
+      Handler: index.handler
+      Runtime: nodejs22.x
+
+      Environment:
+        Variables:
+          TABLE_NAME: DispatchMapsUnits
+
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: DispatchMapsUnits
+
+      Events:
+        UpdateUnitApi:
+          Type: Api
+          Properties:
+            Path: /units/{id}
+            Method: patch
+
+  DeleteUnitFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: DispatchMapsDeleteUnitSam
+      CodeUri: functions/delete-unit/
+      Handler: index.handler
+      Runtime: nodejs22.x
+
+      Environment:
+        Variables:
+          TABLE_NAME: DispatchMapsUnits
+
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: DispatchMapsUnits
+
+      Events:
+        DeleteUnitApi:
+          Type: Api
+          Properties:
+            Path: /units/{id}
+            Method: delete
