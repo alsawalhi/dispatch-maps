@@ -1,0 +1,37 @@
+name: Deploy Dispatch Maps to EC2
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::420404496340:role/GitHubActionsDispatchMapsDeployRole
+          aws-region: us-east-1
+
+      - name: Deploy to EC2 using SSM
+        run: |
+          aws ssm send-command \
+            --instance-ids "i-04b8cc579a7a38456" \
+            --document-name "AWS-RunShellScript" \
+            --comment "Deploy Dispatch Maps from GitHub" \
+            --parameters 'commands=[
+              "sudo -u ec2-user git -C /home/ec2-user/dispatch-maps pull origin master",
+              "cd /home/ec2-user/dispatch-maps && sudo -u ec2-user npm install",
+              "sudo systemctl restart dispatch-maps",
+              "sudo systemctl status dispatch-maps --no-pager"
+            ]'
